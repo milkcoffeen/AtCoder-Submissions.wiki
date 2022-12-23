@@ -93,3 +93,121 @@ Warshall_floyd
             }
         }
     }
+
+最大流
+
+    template <class T>
+    struct Edge {
+        int rev, from, to;  // rev:逆向きの辺の番号
+        T cap, original_cap;
+        Edge(int r, int f, int t, T c) : rev(r), from(f), to(t), cap(c), original_cap(c) {}
+    };
+
+    template <class T>
+    struct Graph {
+        vector<vector<Edge<T>>> G;
+        Graph(int n = 0) : G(n) {}
+        vector<Edge<T>>& operator[](int i) { return G[i]; }
+        const size_t size() const { return G.size(); }
+        Edge<T>& redge(Edge<T> e) {  // 逆向きの辺を返す
+            return G[e.to][e.rev];   // 自己ループはないと仮定（あれば G[e.to][e.rev + 1] とする必要がある）
+        }
+        void add_edge(int from, int to, T cap) {  // 有向辺を加える
+            G[from].push_back(Edge<T>((int)G[to].size(), from, to, cap));
+            G[to].push_back(Edge<T>((int)G[from].size() - 1, to, from, 0));
+        }
+    };
+
+    /* FordFulkerson: Ford-Fulkersonのアルゴリズムで最大流を求める構造体
+        max_flow(G,s,t) ：グラフGの最大流が求まる
+        副作用：G は最大流の残余ネットワークになる
+        計算量: O(|f*||E|) (f*:最大流) 
+    */
+    template <class T>
+    struct FordFulkerson {
+        const T INF = 1e9;
+        vector<int> used;
+
+        FordFulkerson(){};
+        T dfs(Graph<T>& G, int v, int t, T f) {  // 増加可能経路を見つけて増加分のフローを返す
+            if (v == t) return f;
+            used[v] = true;
+            for (auto& e : G[v]) {
+                if (!used[e.to] && e.cap > 0) {
+                    T d = dfs(G, e.to, t, min(f, e.cap));
+                    if (d > 0) {
+                        e.cap -= d;
+                        G.redge(e).cap += d;
+                        return d;
+                    }
+                }
+            }
+            return 0;
+        }
+        T max_flow(Graph<T>& G, int s, int t) {
+            T flow = 0;
+            while (true) {
+                used.assign(G.size(), 0);
+                T f = dfs(G, s, t, INF);  // f が増加分のフロー
+                if (f == 0) {
+                    return flow;
+                } else {
+                    flow += f;
+                }
+            }
+            return 0;
+        }
+    };
+
+Lowlink
+
+    struct Edge {
+        ll to;
+    };
+    using Graph = vector<vector<Edge>>;
+
+    /* Lowlink: グラフの関節点・橋を列挙する構造体
+        作成: O(E+V)
+        関節点の集合: vector<int> aps
+        橋の集合: vector<P> bridges
+    */
+    struct LowLink {
+        const Graph &G;
+        vector<ll> used, ord, low;
+        vector<ll> aps;  // articulation points
+        vector<P> bridges;
+
+        LowLink(const Graph &G_) : G(G_) {
+            used.assign(G.size(), 0);
+            ord.assign(G.size(), 0);
+            low.assign(G.size(), 0);
+            int k = 0;
+            for (int i = 0; i < (int)G.size(); i++) {
+                if (!used[i]) k = dfs(i, k, -1);
+            }
+            sort(aps.begin(), aps.end()); // 必要ならソートする
+            sort(bridges.begin(), bridges.end()); // 必要ならソートする
+        }
+
+        ll dfs(ll id, ll k, ll par) { // id:探索中の頂点, k:dfsで何番目に探索するか, par:idの親
+            used[id] = true;
+            ord[id] = k++;
+            low[id] = ord[id];
+            bool is_aps = false;
+            int count = 0; // 子の数
+            for (auto &e : G[id]) {
+                if (!used[e.to]) {
+                    count++;
+                    k = dfs(e.to, k, id);
+                    low[id] = min(low[id], low[e.to]);
+                    if (par != -1 && ord[id] <= low[e.to]) is_aps = true; 
+                    if (ord[id] < low[e.to]) bridges.emplace_back(min(id, e.to), max(id, e.to)); // 条件を満たすので橋  
+                } else if (e.to != par) { // eが後退辺の時
+                    low[id] = min(low[id], ord[e.to]);
+                }
+            }
+            if (par == -1 && count >= 2) is_aps = true; 
+            if (is_aps) aps.push_back(id);
+            return k;
+        }
+    };
