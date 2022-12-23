@@ -26,6 +26,52 @@
         return fac[n] * (finv[k] * finv[n - k] % mod) % mod;
     }
 
+powなど
+
+    ll mypow(ll a, ll n)
+    {
+        ll ret = 1;
+        if (n == 0)
+            return 1;
+        if (a == 0)
+            return 0;
+        rep(i, n)
+        {
+            if (ret > (ll)(9e18 + 10) / a)
+                return -1;
+            ret *= a;
+        }
+        return ret;
+    }
+    long long modpow(long long a, long long n, long long mod)
+    {
+        long long res = 1;
+        while (n > 0)
+        {
+            if (n & 1)
+                res = res * a % mod;
+            a = a * a % mod;
+            n >>= 1;
+        }
+        return res;
+    }
+    long long modinv(long long a, long long m)
+    {
+        long long b = m, u = 1, v = 0;
+        while (b)
+        {
+            long long t = a / b;
+            a -= t * b;
+            swap(a, b);
+            u -= t * v;
+            swap(u, v);
+        }
+        u %= m;
+        if (u < 0)
+            u += m;
+        return u;
+    }
+
 約数系
 
     vector<ll> enum_div(ll n)
@@ -98,4 +144,22 @@
             }
         }
         return ret;
+    }
+
+行列演算
+
+    vvll mul(vvll A, vvll B, ll mod) {
+        vvll res(A.size(), vll(B.size(), 0));
+        rep(i, A.size()) rep(k, B.size()) rep(j, B[0].size()) {
+            res[i][j] += (A[i][k] * B[k][j]) % mod;
+            res[i][j] %= mod;
+        }
+        return res;
+    }
+    
+    vvll matpow(vvll A, ll n, ll mod) {
+        if (n==1) return A;
+        if (n&1) return mul(matpow(A, n-1, mod), A, mod);
+        vvll tmp = matpow(A, n/2, mod);
+        return mul(tmp, tmp, mod);
     }
