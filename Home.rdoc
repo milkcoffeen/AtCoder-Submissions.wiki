@@ -1,4 +1,4 @@
-`void BFS01(V<V<P>> &G, vll &dist, ll s){
+    void BFS01(V<V<P>> &G, vll &dist, ll s){
     ll N=G.size();
     rep(i,N){
         dist[i]=INF;
@@ -20,4 +20,4 @@
             }
         }
     }
-}`
+    }
