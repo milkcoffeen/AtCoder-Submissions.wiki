@@ -31,54 +31,6 @@
         return 0;
     }
 
-powなど
-
-    ll mypow(ll a, ll n)
-    {
-        ll ret = 1;
-        if (n == 0)
-            return 1;
-        if (a == 0)
-            return 0;
-        rep(i, n)
-        {
-            if (ret > (ll)(9e18 + 10) / a)
-                return -1;
-            ret *= a;
-        }
-        return ret;
-    }
-    long long modpow(long long a, long long n, long long mod)
-    {
-        long long res = 1;
-        while (n > 0)
-        {
-            if (n & 1)
-                res = res * a % mod;
-            a = a * a % mod;
-            n >>= 1;
-        }
-        return res;
-    }
-    long long modinv(long long a, long long m)
-    {
-        long long b = m, u = 1, v = 0;
-        while (b)
-        {
-            long long t = a / b;
-            a -= t * b;
-            swap(a, b);
-            u -= t * v;
-            swap(u, v);
-        }
-        u %= m;
-        if (u < 0)
-            u += m;
-        return u;
-    }
-
-その他
-
     #pragma GCC target("avx2")
     #pragma GCC optimize("O3")
     #pragma GCC optimize("unroll-loops")
