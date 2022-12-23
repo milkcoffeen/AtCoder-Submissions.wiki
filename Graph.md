@@ -94,6 +94,30 @@ Warshall_floyd
         }
     }
 
+トポロジカルソート
+
+    //辞書順最小を出力
+    vector<ll> topological_sort(vector<vector<ll>>& edge){
+        ll n=edge.size();
+        vector<ll> res;
+        vector<ll> indegree(n,0);
+        for(ll i=0;i<n;++i)for(auto to:edge[i]){
+            ++indegree[to];
+        }
+        priority_queue<ll,vector<ll>,greater<ll>> que;
+        for(ll i=0;i<n;++i)if(indegree[i]==0)que.push(i);
+        while(!que.empty()){
+            ll v=que.top();que.pop();
+            res.push_back(v);
+            for(auto& e:edge[v]){
+                if(--indegree[e]==0){
+                    que.push(e);
+                }
+            }
+        }
+        return res;
+    }
+
 最大流
 
     template <class T>
