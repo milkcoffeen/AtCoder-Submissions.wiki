@@ -38,4 +38,7 @@
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
+    random_device seed_gen;
+    mt19937 engine(seed_gen());
+
     cout << fixed << setprecision(16);
