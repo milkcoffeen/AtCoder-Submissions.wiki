@@ -163,3 +163,19 @@ powなど
         vvll tmp = matpow(A, n/2, mod);
         return mul(tmp, tmp, mod);
     }
+
+拡張ユークリッドの互除法
+(return gcd(a,b), x,y には ax+by=gcd(a,b) なる x,y が格納される)
+
+    template< typename T >
+    T extgcd(T a, T b, T &x, T &y) {
+        T d = a;
+        if(b != 0) {
+            d = extgcd(b, a % b, y, x);
+            y -= (a / b) * x;
+        } else {
+            x = 1;
+            y = 0;
+        }
+        return d;
+    }
