@@ -35,4 +35,7 @@
     #pragma GCC optimize("O3")
     #pragma GCC optimize("unroll-loops")
 
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
     cout << fixed << setprecision(16);
