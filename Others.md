@@ -4,6 +4,7 @@
     //set_next(k,x): k の行き先は x
     //build(): ダブリングテーブルを作成
     //query(k,t): k の 2^t の行き先を返す。
+
     struct Doubling
     {
         ll LOG;
